@@ -1,0 +1,84 @@
+News.html.
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hindi News | Sabse Tez Hindi Khabrein</title>
+    
+    <meta name="description" content="Hindi News par paayein desh-duniya ki har badi khabar sabse pehle. Taza khabrein aur live updates.">
+    
+    <style>
+        body { font-family: 'Arial', sans-serif; background: #fdfdfd; margin: 0; color: #222; }
+        header { background: #d32f2f; color: white; padding: 25px 10px; text-align: center; border-bottom: 5px solid #ffcc00; }
+        h1 { margin: 0; font-size: 2.8rem; text-transform: uppercase; font-weight: 900; letter-spacing: 1px; }
+        .tagline { font-size: 1.1rem; opacity: 0.9; margin-top: 5px; }
+        
+        .container { max-width: 1000px; margin: 20px auto; padding: 0 15px; }
+        .news-card { background: white; margin-bottom: 25px; border: 1px solid #eee; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .news-card img { width: 100%; height: auto; max-height: 400px; object-fit: cover; }
+        .news-content { padding: 20px; }
+        .news-title { font-size: 1.5rem; line-height: 1.4; font-weight: bold; color: #000; margin-bottom: 10px; }
+        .news-desc { color: #444; font-size: 1rem; margin-bottom: 15px; }
+        .read-more { background: #d32f2f; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px; font-weight: bold; display: inline-block; }
+        
+        #loading { text-align: center; padding: 50px; font-size: 1.2rem; color: #666; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>HINDI NEWS</h1>
+    <p class="tagline">Sachaai Aap Tak, Har Pal</p>
+</header>
+
+<div class="container" id="news-container">
+    <div id="loading">Taza khabrein aa rahi hain...</div>
+</div>
+
+<script>
+    // Aapki API Key
+    const API_KEY = 'ea5e076f33074841b2145fd5e0aa5b5a'; 
+    const url = `https://newsapi.org/v2/top-headlines?country=in&apiKey=${API_KEY}`;
+
+    async function fetchNews() {
+        try {
+            const response = await fetch(url);
+            const data = await response.json();
+            if(data.articles && data.articles.length > 0) {
+                displayNews(data.articles);
+            } else {
+                document.getElementById('loading').innerHTML = "Abhi koi nayi khabar nahi mili. Thodi der baad try karein.";
+            }
+        } catch (error) {
+            document.getElementById('loading').innerHTML = "News load nahi ho saki. Internet check karein.";
+        }
+    }
+
+    function displayNews(articles) {
+        const container = document.getElementById('news-container');
+        container.innerHTML = ''; 
+
+        articles.forEach(article => {
+            if(!article.urlToImage || !article.title) return; 
+
+            const card = `
+                <div class="news-card">
+                    <img src="${article.urlToImage}" alt="Hindi News Update">
+                    <div class="news-content">
+                        <div class="news-title">${article.title}</div>
+                        <p class="news-desc">${article.description || 'Puri khabar padhne ke liye niche diye gaye button par click karein.'}</p>
+                        <a href="${article.url}" target="_blank" class="read-more">Puri Khabar Padhein</a>
+                    </div>
+                </div>
+            `;
+            container.innerHTML += card;
+        });
+    }
+
+    fetchNews();
+</script>
+
+</body>
+</html>
+
